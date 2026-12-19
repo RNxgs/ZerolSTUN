@@ -1,0 +1,7 @@
+*.exe
+*.test
+*.out
+.screenshots/
+zerolstun_config.jsonc
+blacklist.json
+logs/

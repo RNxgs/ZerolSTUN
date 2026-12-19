@@ -1,0 +1,13 @@
+# GUI 可执行程序 / 构建产物 / 私有配置不入库（源码在 开发\wails）
+*.exe
+开发/wails/bin/
+开发/wails/frontend/node_modules/
+开发/wails/frontend/dist/
+开发/wails/.testroot/
+dist/
+zerolstun_config.jsonc
+blacklist.json
+logs/
+ZerolSTUNData/brand_icon.png
+*.zip
+*.sha256

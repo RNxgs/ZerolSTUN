@@ -1,0 +1,17 @@
+{
+	"fixed": {
+		"file_version": "4.5.2.0",
+		"product_version": "4.5.2.0"
+	},
+	"info": {
+		"0409": {
+			"FileVersion": "4.5.2.0",
+			"ProductVersion": "4.5.2.0",
+			"CompanyName": "初柊",
+			"FileDescription": "ZerolSTUN 内网端口打洞",
+			"LegalCopyright": "© 2026, 初柊",
+			"ProductName": "ZerolSTUN",
+			"Comments": "Wails v3 + ZerolSTUN 1.0.2"
+		}
+	}
+}
