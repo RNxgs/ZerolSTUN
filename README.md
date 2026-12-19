@@ -4,6 +4,16 @@ ZerolSTUN 是 ZerolSTUN 内核的 Windows 图形界面（Wails v3 + Go 后端 + 
 
 > **开源说明**：本仓库开源的是 **ZerolSTUN 图形界面源码**；**ZerolSTUN 内核为独立闭源组件**，仅以可执行文件随发行包分发，源代码不在本仓库中。
 
+## 界面预览
+
+| 运行中（浅色） | 运行中（深色） |
+| --- | --- |
+| ![运行中（浅色）](gui/screenshots/running-light.png) | ![运行中（深色）](gui/screenshots/running-dark.png) |
+| 空闲与配置 | NAT 类型检测 |
+| ![空闲与配置](gui/screenshots/idle-light.png) | ![NAT 类型检测](gui/screenshots/nat-dark.png) |
+
+> 截图使用程序内置演示数据，仅用于展示界面；实际显示内容取决于本机配置与映射状态。
+
 ## 主要功能
 
 - **打洞与转发**：原生 TCP/UDP 端口映射与转发，支持多端口（最多 8 个）
