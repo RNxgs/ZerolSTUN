@@ -7,6 +7,17 @@ import (
 	"testing"
 )
 
+func TestDefaultsWebNotifyEnabled(t *testing.T) {
+	cfg := Defaults()
+	if !cfg.WebNotifyEnable || !cfg.WebNotifyAutoMode {
+		t.Fatal("web notify should be enabled in auto mode by default")
+	}
+	if cfg.WebNotifyURL != "" || cfg.WebNotifySecret != "" || cfg.WebNotifyGame != "" ||
+		cfg.WebNotifyVersion != "" || cfg.WebNotifyMax != "" {
+		t.Fatalf("web notify defaults should not embed address/path/info: %+v", cfg)
+	}
+}
+
 func TestLoadSaveRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "zerolstun_config.jsonc")
@@ -26,6 +37,13 @@ func TestLoadSaveRoundTrip(t *testing.T) {
   "srv_enable": true,
   "srv_token": "cf-secret-token",
   "srv_port": "25566",
+  "web_notify_enable": true,
+  "web_notify_auto_mode": false,
+  "web_notify_url": "https://example.com/api/ingest/v1/server",
+  "web_notify_secret_file": "/local/secret/game.key",
+  "web_notify_game": "main",
+  "web_notify_version": "1.21.x",
+  "web_notify_players_max": "20",
   "custom_unknown": {"x": 1}
 }
 `
@@ -45,6 +63,11 @@ func TestLoadSaveRoundTrip(t *testing.T) {
 	if !cfg.SRVEnable || cfg.SRVToken != "cf-secret-token" || cfg.SRVPort != "25566" || cfg.Domain != "Play.Example.com" ||
 		cfg.SRVDomain != "MC.Example.com" || cfg.SRVService != "_ts3" || cfg.SRVProto != "_udp" {
 		t.Fatalf("unexpected srv cfg: %+v", cfg)
+	}
+	if !cfg.WebNotifyEnable || cfg.WebNotifyAutoMode || cfg.WebNotifyURL != "https://example.com/api/ingest/v1/server" ||
+		cfg.WebNotifySecret != "/local/secret/game.key" || cfg.WebNotifyGame != "main" ||
+		cfg.WebNotifyVersion != "1.21.x" || cfg.WebNotifyMax != "20" {
+		t.Fatalf("unexpected web notify cfg: %+v", cfg)
 	}
 	if _, ok := cfg.Extra["custom_unknown"]; !ok {
 		t.Fatal("unknown key not preserved")
@@ -70,7 +93,10 @@ func TestLoadSaveRoundTrip(t *testing.T) {
 	again, _ := LoadConfig(file)
 	if again.TargetPort != "2456,2457" || !again.UDP || again.NotifyKind != "qqmail" ||
 		!again.SRVEnable || again.SRVToken != "cf-secret-token" || again.SRVPort != "25566" || again.Domain != "Play.Example.com" ||
-		again.SRVDomain != "MC.Example.com" || again.SRVService != "_ts3" || again.SRVProto != "_udp" {
+		again.SRVDomain != "MC.Example.com" || again.SRVService != "_ts3" || again.SRVProto != "_udp" ||
+		!again.WebNotifyEnable || again.WebNotifyAutoMode || again.WebNotifyURL != "https://example.com/api/ingest/v1/server" ||
+		again.WebNotifySecret != "/local/secret/game.key" || again.WebNotifyGame != "main" ||
+		again.WebNotifyVersion != "1.21.x" || again.WebNotifyMax != "20" {
 		t.Fatalf("reload mismatch: %+v", again)
 	}
 }

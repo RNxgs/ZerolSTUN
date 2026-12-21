@@ -2318,6 +2318,74 @@ code,
   gap: 6px;
 }
 
+.state-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.state-grid .kind-tile {
+  height: 46px;
+}
+
+.webnotify-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.state-grid .kind-tile:disabled {
+  opacity: 0.45;
+}
+
+.webnotify-players {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.webnotify-modal .modal-head {
+  padding: 14px 20px 10px;
+}
+
+.webnotify-modal .modal-body {
+  gap: 12px;
+  padding-bottom: 14px;
+}
+
+.webnotify-modal .sheet-section > h3 {
+  margin-bottom: 6px;
+}
+
+.webnotify-state-head {
+  align-items: center;
+}
+
+.webnotify-state-head h3 {
+  margin: 0;
+}
+
+.webnotify-state-head .switch-row {
+  margin-left: auto;
+}
+
+.webnotify-modal .state-grid .kind-tile {
+  height: 42px;
+}
+
+.webnotify-modal .webnotify-players {
+  margin-top: 5px;
+}
+
+.webnotify-note {
+  margin-top: 10px;
+}
+
+.webnotify-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .kind-tile {
   position: relative;
   height: 56px;

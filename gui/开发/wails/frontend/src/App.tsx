@@ -21,6 +21,7 @@ import { ResultCard } from './components/ResultCard'
 import { LogCard } from './components/LogCard'
 import { StatusBar } from './components/StatusBar'
 import { NotificationModal } from './components/NotificationModal'
+import { WebNotifyModal } from './components/WebNotifyModal'
 import { BlacklistModal } from './components/BlacklistModal'
 import { AboutModal, BanDialog, NatModal } from './components/Dialogs'
 import { Segmented } from './components/ui'
@@ -62,6 +63,7 @@ export default function App() {
   const [chartPlayer, setChartPlayer] = useState<Player | null>(() => state.players[0] ?? null)
   const [selectedGone, setSelectedGone] = useState(false)
   const [notifyOpen, setNotifyOpen] = useState(query.get('modal') === 'notify')
+  const [webNotifyOpen, setWebNotifyOpen] = useState(query.get('modal') === 'webnotify')
   const [blacklistOpen, setBlacklistOpen] = useState(query.get('modal') === 'blacklist')
   const [aboutOpen, setAboutOpen] = useState(query.get('modal') === 'about')
   const [natOpen, setNatOpen] = useState(query.get('modal') === 'nat')
@@ -173,6 +175,8 @@ export default function App() {
         setState((s) => ({ ...s, nat: data }))
       } else if (type === 'notify') {
         toast(data.ok ? 'ok' : 'error', data.detail || '通知已发送')
+      } else if (type === 'webnotify') {
+        setState((s) => ({ ...s, webNotify: data }))
       } else if (type === 'config') {
         // 主进程保存后的回显；界面本来就持有同一份值，避免光标跳动不再覆盖。
       }
@@ -508,6 +512,40 @@ export default function App() {
     }, 1200)
   }
 
+  const applyWebNotifyManual = async (nextState: 'maintenance' | 'closed', note: string) => {
+    if (desktop) {
+      try {
+        await coreCommand('config:save', state.config)
+        const result = await coreCommand<typeof state.webNotify>('webnotify:manual', { state: nextState, note })
+        if (result) setState((s) => ({ ...s, webNotify: result }))
+        toast('ok', '已应用手动状态，正在推送')
+      } catch (err) {
+        toast('error', errorText(err))
+      }
+      return
+    }
+    setState((s) => ({
+      ...s,
+      webNotify: {
+        ...(s.webNotify || {
+          enabled: true, configured: true, autoMode: true, state: 'offline', autoState: 'offline', manual: false,
+          note: '', playersOnline: 0, playersMax: 0, lastOk: false, lastError: '', lastAt: 0,
+        }),
+        enabled: s.config.web_notify_enable,
+        configured: !!(s.config.web_notify_url && s.config.web_notify_secret_file),
+        autoMode: false,
+        state: nextState,
+        manual: true,
+        note,
+        lastOk: true,
+        lastError: '',
+        lastAt: Date.now(),
+      },
+    }))
+    toast('ok', '手动状态已推送')
+  }
+
+
   const resendNotify = async (email: string) => {
     if (desktop) {
       try {
@@ -711,6 +749,9 @@ export default function App() {
             onSendNotify={sendNotify}
             sending={sending}
             testMode={state.config.mode === 'test'}
+            webNotifyOn={state.config.web_notify_enable}
+            webNotify={state.webNotify}
+            onOpenWebNotify={() => setWebNotifyOpen(true)}
           />
           <LogCard
             logs={state.logs}
@@ -769,6 +810,20 @@ export default function App() {
         onResend={resendNotify}
         iconUrl={brandIconUrl}
         onPickIcon={pickBrandIcon}
+      />
+
+      <WebNotifyModal
+        open={webNotifyOpen}
+        onClose={() => {
+          setWebNotifyOpen(false)
+          if (desktop) {
+            coreCommand('config:save', state.config).catch((err) => toast('warn', `配置保存失败：${errorText(err)}`))
+          }
+        }}
+        config={state.config}
+        onChange={patchConfig}
+        status={state.webNotify}
+        onManual={applyWebNotifyManual}
       />
 
       <BlacklistModal

@@ -5,3 +5,10 @@
 zerolstun_config.jsonc
 blacklist.json
 logs/
+core/
+gui/core/
+gui/dist/
+gui/开发/wails/bin/
+gui/开发/wails/frontend/node_modules/
+gui/开发/wails/frontend/dist/
+gui/ZerolSTUNData/brand_icon.png

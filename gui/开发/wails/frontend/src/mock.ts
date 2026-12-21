@@ -45,6 +45,13 @@ export const defaultConfig: Config = {
   srv_enable: false,
   srv_token: '',
   srv_port: '25565',
+  web_notify_enable: true,
+  web_notify_auto_mode: true,
+  web_notify_url: '',
+  web_notify_secret_file: '',
+  web_notify_game: '',
+  web_notify_version: '',
+  web_notify_players_max: '',
 }
 
 function makeHistory(base: number, spread: number, count = 150): { t: number; v: number }[] {
@@ -230,6 +237,20 @@ export const initialState: UiState = {
   localIps: ['192.168.2.6'],
   kernel: 'zerolstun',
   kernelVersion: 'zerolstun 0.1.0-dev',
+  webNotify: {
+    enabled: false,
+    configured: false,
+    autoMode: true,
+    state: 'offline',
+    autoState: 'offline',
+    manual: false,
+    note: '',
+    playersOnline: 0,
+    playersMax: 0,
+    lastOk: false,
+    lastError: '',
+    lastAt: 0,
+  },
 }
 
 export function makeIdleState(config = defaultConfig): UiState {
@@ -258,6 +279,20 @@ export function makeIdleState(config = defaultConfig): UiState {
     localIps: ['192.168.2.6'],
     kernel: 'zerolstun',
     kernelVersion: 'zerolstun 0.1.0-dev',
+    webNotify: {
+      enabled: false,
+      configured: false,
+      autoMode: true,
+      state: 'offline',
+      autoState: 'offline',
+      manual: false,
+      note: '',
+      playersOnline: 0,
+      playersMax: 0,
+      lastOk: false,
+      lastError: '',
+      lastAt: 0,
+    },
   }
 }
 

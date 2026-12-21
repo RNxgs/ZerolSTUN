@@ -48,6 +48,30 @@ export interface Config {
   srv_enable: boolean
   srv_token: string
   srv_port: string
+  web_notify_enable: boolean
+  web_notify_auto_mode: boolean
+  web_notify_url: string
+  web_notify_secret_file: string
+  web_notify_game: string
+  web_notify_version: string
+  web_notify_players_max: string
+}
+
+export type WebNotifyState = 'online' | 'offline' | 'busy' | 'maintenance' | 'closed'
+
+export interface WebNotifyStatus {
+  enabled: boolean
+  configured: boolean
+  autoMode: boolean
+  state: WebNotifyState
+  autoState: WebNotifyState
+  manual: boolean
+  note: string
+  playersOnline: number
+  playersMax: number
+  lastOk: boolean
+  lastError: string
+  lastAt: number
 }
 
 export interface Player {
@@ -147,6 +171,15 @@ export interface UiState {
   localIps?: string[]
   kernel?: 'zerolstun'
   kernelVersion?: string
+  webNotify?: WebNotifyStatus
+}
+
+export const WEB_NOTIFY_LABELS: Record<WebNotifyState, string> = {
+  online: '在线',
+  offline: '离线',
+  busy: '繁忙',
+  maintenance: '维护/更新',
+  closed: '停服',
 }
 
 export const NOTIFY_LABELS: Record<NotifyKind, string> = {

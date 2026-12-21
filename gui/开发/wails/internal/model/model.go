@@ -38,6 +38,13 @@ type Config struct {
 	SRVEnable          bool   `json:"srv_enable"`
 	SRVToken           string `json:"srv_token"`
 	SRVPort            string `json:"srv_port"`
+	WebNotifyEnable    bool   `json:"web_notify_enable"`
+	WebNotifyAutoMode  bool   `json:"web_notify_auto_mode"`
+	WebNotifyURL       string `json:"web_notify_url"`
+	WebNotifySecret    string `json:"web_notify_secret_file"`
+	WebNotifyGame      string `json:"web_notify_game"`
+	WebNotifyVersion   string `json:"web_notify_version"`
+	WebNotifyMax       string `json:"web_notify_players_max"`
 	BindPortAck        string `json:"bind_port_ack,omitempty"`
 	Schema             int    `json:"schema,omitempty"`
 
@@ -139,6 +146,21 @@ type EngineSnapshot struct {
 	Blacklist []BlacklistEntry `json:"blacklist"`
 }
 
+type WebNotifyStatus struct {
+	Enabled       bool   `json:"enabled"`
+	Configured    bool   `json:"configured"`
+	AutoMode      bool   `json:"autoMode"`
+	State         string `json:"state"`
+	AutoState     string `json:"autoState"`
+	Manual        bool   `json:"manual"`
+	Note          string `json:"note"`
+	PlayersOnline int    `json:"playersOnline"`
+	PlayersMax    int    `json:"playersMax"`
+	LastOK        bool   `json:"lastOk"`
+	LastError     string `json:"lastError"`
+	LastAt        int64  `json:"lastAt"`
+}
+
 type Snapshot struct {
 	EngineSnapshot
 	Config        Config            `json:"config"`
@@ -150,4 +172,5 @@ type Snapshot struct {
 	KernelVersion string            `json:"kernelVersion"`
 	LocalIPs      []string          `json:"localIps"`
 	Paths         map[string]string `json:"paths"`
+	WebNotify     WebNotifyStatus   `json:"webNotify"`
 }

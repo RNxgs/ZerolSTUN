@@ -1,13 +1,13 @@
 ﻿# ZerolSTUN（图形界面）构建脚本（在 gui\开发\wails 目录下执行）
 # 需要 Go、Node/npm、wails3 CLI（go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0）
 # 目录约定：源码在 gui\开发\wails；可执行在 gui 根（ZerolSTUN.exe）与 gui\core（zerolstun.exe）；
-#           便携发布包输出到 gui\dist\ZerolSTUN-v4.5.2-win64.zip
+#           便携发布包输出到 gui\dist\ZerolSTUN-v4.6.0-win64.zip
 $ErrorActionPreference = 'Stop'
 $wailsRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $devDir = Split-Path -Parent $wailsRoot
 $guiRoot = Split-Path -Parent $devDir
 $repoRoot = Split-Path -Parent $guiRoot
-$ver = '4.5.2'
+$ver = '4.6.0'
 $wailsBin = Join-Path $env:USERPROFILE 'go\bin'
 if (Test-Path $wailsBin) { $env:Path = "$wailsBin;$env:Path" }
 

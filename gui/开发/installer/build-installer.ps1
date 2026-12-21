@@ -1,11 +1,11 @@
 ﻿# 打包 ZerolSTUN NSIS 安装包（在 gui\开发\installer 目录下执行）
-# 前置：gui\dist\ZerolSTUN-v4.5.2-win64\ 已由 gui\开发\wails\build.ps1 生成
-# 输出：gui\dist\ZerolSTUN-Setup-v4.5.2-win64.exe + .sha256
+# 前置：gui\dist\ZerolSTUN-v4.6.0-win64\ 已由 gui\开发\wails\build.ps1 生成
+# 输出：gui\dist\ZerolSTUN-Setup-v4.6.0-win64.exe + .sha256
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $devDir = Split-Path -Parent $here
 $guiRoot = Split-Path -Parent $devDir
-$ver = '4.5.2'
+$ver = '4.6.0'
 $stage = Join-Path $guiRoot "dist\ZerolSTUN-v$ver-win64"
 if (-not (Test-Path (Join-Path $stage 'ZerolSTUN.exe'))) {
   Write-Host '未找到便携包目录，先调用 build.ps1 构建...'

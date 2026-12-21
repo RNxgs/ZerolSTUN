@@ -4,7 +4,7 @@
 
 本程序是 ZerolSTUN 内核的图形界面（**Wails v3 + Go 后端 + React 前端**），不需要安装 Python 或 Electron。
 
-- 程序版本：**4.5.2**
+- 程序版本：**4.6.0**
 - 内置内核：**ZerolSTUN 1.0.2**（`core\zerolstun.exe`，主程序自动查找）
 
 ---
@@ -28,6 +28,7 @@
 - **NAT 类型检测**：调用 `zerolstun natprobe --json`，多台 STUN 交叉验证 NAT1–NAT4；
 - **端口探测提示**：内网/公网端口可连接性、目标端口未开与防火墙提示；
 - **开服通知**：QQ/163/126 邮箱、PushPlus、企业微信/钉钉/飞书 Webhook、Telegram；
+- **站点状态推送（默认开启，未配置地址/密钥文件时不发送）**：按通用状态推送协议（HMAC-SHA256 签名）把游戏服状态主动推送到自建站点；推送地址、密钥文件路径、推送标识、服务端版本与最大人数都在本地配置，程序不内置任何域名、路径或密钥；在线人数按有效游戏连接数自动统计（排除内网直连、本机公网 IP 回连、外部端口探测服务 IP 与运营商 CGNAT 等非游戏连接）；在线 / 离线 / 繁忙自动判断并推送（繁忙直接发送 `state:"busy"`，不占用 `note`），维护/更新与停服在面板手动推送并带说明；面板提供「自动模式」开关（默认开启，关闭后自动变化不再覆盖，改为手动推送维护/更新、停服；再次打开立即恢复自动判断并推送）；在线每 12 秒心跳，停止推送 `offline`；每次推送附带 `member_ips`（本次运行期间连接过游戏的有效玩家来源 IP，与在线人数同规则过滤、去重归一化、最多 512 个），供站点识别游戏纪念相册成员；
 - **域名**：在「高级选项」填自己的域名，复制/通知使用 `域名:端口` 并核对解析；
 - **SRV 自动维护**：在「高级选项」开启后，映射成功时通过 Cloudflare API 自动创建/更新 `服务.协议.SRV域名` 的 SRV 记录（服务名默认 `_minecraft`；内置预设：Minecraft Java `_minecraft._tcp` 25565、TeamSpeak 3 `_ts3._udp` 9987、Mumble `_mumble._tcp` 64738、SIP `_sip._udp` 5060、XMPP `_xmpp-client._tcp` 5222，也可自定义；目标为 SRV 域名本身，端口为当前公网端口）；「SRV 域名」可单独填写（如 `MC.Example.com`，留空则用上面的域名）；需填 Cloudflare API Token（权限 `Zone:Read` + `DNS:Edit`）和本地端口（默认 `25565`，只处理目标端口等于它的那一路映射，协议需与上方 UDP 开关一致）；停止程序不会删除 SRV 记录；
 - **诊断包**：导出脱敏配置、网络信息与最近日志；
@@ -61,4 +62,4 @@ ZerolSTUN 内核为独立闭源组件（仅以可执行文件随程序分发，�
 ## 安全提示
 
 打洞之后端口在公网上，扫到的人都能连，能否进入由你的游戏或服务决定——不要把 RDP、SMB、无密码后台暴露出去。
-配置里的邮箱授权码、Webhook token 与 Cloudflare API Token 等凭证在 `zerolstun_config.jsonc` 中以密文保存（`enc:v1:`，Windows DPAPI 当前用户作用域加密，界面中仍明文显示/填写）；换电脑、换 Windows 用户或重装系统后需要重新填写这些凭证。该文件仍请勿外发（其中还有邮箱、域名等普通信息；排错请用「导出诊断包」，已脱敏）。建议 Cloudflare API Token 只授予 `Zone:Read` + `DNS:Edit` 并限制到自己的域名 Zone。
+配置里的邮箱授权码、Webhook token 与 Cloudflare API Token 等凭证在 `zerolstun_config.jsonc` 中以密文保存（`enc:v1:`，Windows DPAPI 当前用户作用域加密，界面中仍明文显示/填写）；换电脑、换 Windows 用户或重装系统后需要重新填写这些凭证。站点状态推送只保存推送地址与本地密钥文件路径，密钥内容在发送时读取，不写入配置、日志或诊断包。该文件仍请勿外发（其中还有邮箱、域名等普通信息；排错请用「导出诊断包」，已脱敏）。建议 Cloudflare API Token 只授予 `Zone:Read` + `DNS:Edit` 并限制到自己的域名 Zone。

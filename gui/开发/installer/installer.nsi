@@ -5,7 +5,7 @@
 !define APPNAME "ZerolSTUN"
 !define COMPANY "初柊"
 !ifndef VERSION
-  !define VERSION "4.5.2"
+  !define VERSION "4.6.0"
 !endif
 !ifndef STAGE
   !define STAGE "..\..\dist\ZerolSTUN-v${VERSION}-win64"

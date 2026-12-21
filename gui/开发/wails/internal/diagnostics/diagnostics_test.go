@@ -37,11 +37,14 @@ func TestBuildDiagnosticsZip(t *testing.T) {
 	cfg.NotifyMailTo = "friend@163.com"
 	cfg.NotifyURL = "https://example.com/hook/abcdef"
 	cfg.SRVToken = "cf-srv-secret"
+	cfg.WebNotifyEnable = true
+	cfg.WebNotifyURL = "https://example.com/api/ingest/v1/server"
+	cfg.WebNotifySecret = "/secret/path/game.key"
 	eng := engine.New(paths, cfg, nil)
 	defer eng.Dispose()
 
 	out := filepath.Join(dir, "diag.zip")
-	res, err := Build(paths, cfg, eng, "4.5.2", out)
+	res, err := Build(paths, cfg, eng, "4.6.0", out)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,6 +85,9 @@ func TestBuildDiagnosticsZip(t *testing.T) {
 	}
 	if s, ok := masked["srv_token"].(string); !ok || !strings.HasPrefix(s, "••••") {
 		t.Fatalf("srv_token not masked: %v", masked["srv_token"])
+	}
+	if strings.Contains(cfgText, "/secret/path/game.key") || masked["web_notify_secret_file"] != "••••" {
+		t.Fatalf("web_notify_secret_file not masked: %s", cfgText)
 	}
 	_ = model.Config{}
 }

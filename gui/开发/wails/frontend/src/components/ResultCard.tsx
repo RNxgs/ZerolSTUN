@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Bell, Copy, Check, Radio, Settings2, Send } from 'lucide-react'
-import type { AddrPair, DomainStatus, NotifyKind, RunState } from '../types'
-import { NOTIFY_LABELS } from '../types'
+import { Bell, Copy, Check, Globe2, Radio, Settings2, Send } from 'lucide-react'
+import type { AddrPair, DomainStatus, NotifyKind, RunState, WebNotifyStatus } from '../types'
+
+import { NOTIFY_LABELS, WEB_NOTIFY_LABELS } from '../types'
 import { combineAddrs, formatDuration, publicPort } from '../lib/format'
 
 export function ResultCard({
@@ -17,6 +18,9 @@ export function ResultCard({
   onSendNotify,
   sending,
   testMode = false,
+  webNotifyOn = false,
+  webNotify,
+  onOpenWebNotify,
 }: {
   addrs: AddrPair[]
   domain: DomainStatus
@@ -30,6 +34,9 @@ export function ResultCard({
   onSendNotify: () => void
   sending: boolean
   testMode?: boolean
+  webNotifyOn?: boolean
+  webNotify?: WebNotifyStatus
+  onOpenWebNotify?: () => void
 }) {
   const [copied, setCopied] = useState(false)
   const now = Date.now()
@@ -58,6 +65,17 @@ export function ResultCard({
       : notifyKind === 'qqmail' || notifyKind === 'mail163'
         ? `${NOTIFY_LABELS[notifyKind]} · ${recipientCount} 位收件人${enabledCount < recipientCount ? `（${enabledCount} 启用）` : ''}`
         : NOTIFY_LABELS[notifyKind]
+
+  const webNotifyActive = !!webNotifyOn && !!webNotify?.configured
+  const webNotifySummary = !webNotifyOn
+    ? '已关闭'
+    : !webNotify?.configured
+      ? '配置不完整'
+      : webNotify?.lastError
+        ? `发送失败：${webNotify.lastError}`
+        : webNotify?.enabled
+          ? `已启用 · ${WEB_NOTIFY_LABELS[webNotify.state]} · ${webNotify.playersOnline}${webNotify.playersMax > 0 ? `/${webNotify.playersMax}` : ''} 人`
+          : '未启用'
 
   return (
     <section className="result-card card">
@@ -136,6 +154,21 @@ export function ResultCard({
         >
           {sending ? <Radio size={14} className="spin" /> : <Send size={14} />}
           {sending ? '发送中' : '发送'}
+        </button>
+      </div>
+
+      <div className="notify-strip">
+        <span className={`notify-icon ${webNotifyActive ? '' : 'off'}`}>
+          <Globe2 size={15} />
+        </span>
+        <div className="notify-meta">
+          <p>站点状态推送</p>
+          <span>{webNotifySummary}</span>
+        </div>
+        <div className="grow" />
+        <button type="button" className="btn tiny" onClick={onOpenWebNotify}>
+          <Settings2 size={14} />
+          配置
         </button>
       </div>
     </section>

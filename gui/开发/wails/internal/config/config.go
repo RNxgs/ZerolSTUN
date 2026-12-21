@@ -14,7 +14,7 @@ import (
 	"zerolstun_gui/internal/secret"
 )
 
-const AppVersion = "4.5.2"
+const AppVersion = "4.6.0"
 
 // ExpectedKernelSHA256 是当前 GUI 期望的内核可执行文件 SHA256（发布构建由 build.ps1 通过 -ldflags -X 注入）。
 // 为空时（开发构建）跳过校验。
@@ -183,6 +183,8 @@ func Defaults() model.Config {
 		SRVService:         "_minecraft",
 		SRVProto:           "_tcp",
 		SRVPort:            "25565",
+		WebNotifyEnable:    true,
+		WebNotifyAutoMode:  true,
 		Extra:              map[string]json.RawMessage{},
 	}
 }
@@ -228,6 +230,13 @@ var fieldHelp = []struct {
 	{"srv_enable", []string{"自动维护 SRV 记录：true 开启 / false 关闭；开启后按公网映射端口更新 _服务._协议.SRV域名"}},
 	{"srv_token", []string{"Cloudflare API Token：需要 Zone:Read 与 Zone:DNS:Edit 权限（密文保存；口令，勿外发）"}},
 	{"srv_port", []string{"本地端口：目标端口等于这个端口的那一路映射会用来更新 SRV 记录，默认 25565（Minecraft）"}},
+	{"web_notify_enable", []string{"站点状态推送：true 启用 / false 关闭（默认开启，需本地配置推送地址与密钥文件后才会发送）"}},
+	{"web_notify_auto_mode", []string{"站点状态推送自动模式：true 自动判断并推送在线/繁忙/离线；false 改为手动推送维护/更新、停服"}},
+	{"web_notify_url", []string{"站点状态推送地址：完整 http/https URL（本地配置，程序不内置）"}},
+	{"web_notify_secret_file", []string{"站点状态推送密钥文件：本地密钥文件路径，发送时读取内容签名（不写日志、不进界面）"}},
+	{"web_notify_game", []string{"站点推送标识：可选，小写字母/数字/连字符 ≤32 位（如 main），留空用默认游戏"}},
+	{"web_notify_version", []string{"站点推送版本：可选，服务端版本 ≤40 字；留空不发送 version"}},
+	{"web_notify_players_max", []string{"站点推送最大人数：可选，≥0 整数；在线人数自动统计，达到最大人数自动推送繁忙；不知道填 0 或留空"}},
 	{"schema", []string{"配置格式版本：程序自动维护，不要改"}},
 }
 
@@ -404,6 +413,13 @@ func LoadConfig(file string) (model.Config, []string) {
 	applyBool("srv_enable", &cfg.SRVEnable)
 	applyString("srv_token", &cfg.SRVToken)
 	applyString("srv_port", &cfg.SRVPort)
+	applyBool("web_notify_enable", &cfg.WebNotifyEnable)
+	applyBool("web_notify_auto_mode", &cfg.WebNotifyAutoMode)
+	applyString("web_notify_url", &cfg.WebNotifyURL)
+	applyString("web_notify_secret_file", &cfg.WebNotifySecret)
+	applyString("web_notify_game", &cfg.WebNotifyGame)
+	applyString("web_notify_version", &cfg.WebNotifyVersion)
+	applyString("web_notify_players_max", &cfg.WebNotifyMax)
 	if raw, ok := data["bind_port_ack"]; ok {
 		if v, ok2 := rawString(raw); ok2 {
 			cfg.BindPortAck = v
@@ -513,41 +529,48 @@ func FormatConfig(cfg model.Config) string {
 		"{",
 	}
 	values := map[string]any{
-		"mode":                 cfg.Mode,
-		"method":               cfg.Method,
-		"target_ip":            cfg.TargetIP,
-		"target_port":          cfg.TargetPort,
-		"custom_game":          cfg.CustomGame,
-		"bind_ip":              cfg.BindIP,
-		"bind_port":            cfg.BindPort,
-		"stun":                 cfg.Stun,
-		"keepalive":            cfg.Keepalive,
-		"interval":             cfg.Interval,
-		"udp":                  cfg.UDP,
-		"upnp":                 cfg.UPnP,
-		"quit_on_change":       cfg.QuitOnChange,
-		"retry":                cfg.Retry,
-		"verbose":              cfg.Verbose,
-		"notify_kind":          CodeToLabel(cfg.NotifyKind),
-		"notify_url":           cfg.NotifyURL,
-		"notify_chat":          cfg.NotifyChat,
-		"notify_mail_from":     cfg.NotifyMailFrom,
-		"notify_mail_code":     cfg.NotifyMailCode,
-		"notify_mail_to":       cfg.NotifyMailTo,
-		"notify_mail_disabled": cfg.NotifyMailDisabled,
-		"notify_mail_notes":    cfg.NotifyMailNotes,
-		"notify_mail_profiles": cfg.NotifyMailProfiles,
-		"notify_brand_name":    cfg.NotifyBrandName,
-		"notify_brand_icon":    cfg.NotifyBrandIcon,
-		"notify_note":          cfg.NotifyNote,
-		"domain":               cfg.Domain,
-		"srv_domain":           cfg.SRVDomain,
-		"srv_service":          cfg.SRVService,
-		"srv_proto":            cfg.SRVProto,
-		"srv_enable":           cfg.SRVEnable,
-		"srv_token":            cfg.SRVToken,
-		"srv_port":             cfg.SRVPort,
-		"schema":               1,
+		"mode":                   cfg.Mode,
+		"method":                 cfg.Method,
+		"target_ip":              cfg.TargetIP,
+		"target_port":            cfg.TargetPort,
+		"custom_game":            cfg.CustomGame,
+		"bind_ip":                cfg.BindIP,
+		"bind_port":              cfg.BindPort,
+		"stun":                   cfg.Stun,
+		"keepalive":              cfg.Keepalive,
+		"interval":               cfg.Interval,
+		"udp":                    cfg.UDP,
+		"upnp":                   cfg.UPnP,
+		"quit_on_change":         cfg.QuitOnChange,
+		"retry":                  cfg.Retry,
+		"verbose":                cfg.Verbose,
+		"notify_kind":            CodeToLabel(cfg.NotifyKind),
+		"notify_url":             cfg.NotifyURL,
+		"notify_chat":            cfg.NotifyChat,
+		"notify_mail_from":       cfg.NotifyMailFrom,
+		"notify_mail_code":       cfg.NotifyMailCode,
+		"notify_mail_to":         cfg.NotifyMailTo,
+		"notify_mail_disabled":   cfg.NotifyMailDisabled,
+		"notify_mail_notes":      cfg.NotifyMailNotes,
+		"notify_mail_profiles":   cfg.NotifyMailProfiles,
+		"notify_brand_name":      cfg.NotifyBrandName,
+		"notify_brand_icon":      cfg.NotifyBrandIcon,
+		"notify_note":            cfg.NotifyNote,
+		"domain":                 cfg.Domain,
+		"srv_domain":             cfg.SRVDomain,
+		"srv_service":            cfg.SRVService,
+		"srv_proto":              cfg.SRVProto,
+		"srv_enable":             cfg.SRVEnable,
+		"srv_token":              cfg.SRVToken,
+		"srv_port":               cfg.SRVPort,
+		"web_notify_enable":      cfg.WebNotifyEnable,
+		"web_notify_auto_mode":   cfg.WebNotifyAutoMode,
+		"web_notify_url":         cfg.WebNotifyURL,
+		"web_notify_secret_file": cfg.WebNotifySecret,
+		"web_notify_game":        cfg.WebNotifyGame,
+		"web_notify_version":     cfg.WebNotifyVersion,
+		"web_notify_players_max": cfg.WebNotifyMax,
+		"schema":                 1,
 	}
 	type entry struct {
 		key   string

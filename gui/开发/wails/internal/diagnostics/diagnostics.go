@@ -59,6 +59,12 @@ func maskConfig(cfg model.Config) map[string]any {
 	if v, ok := out["notify_url"].(string); ok && v != "" {
 		out["notify_url"] = maskURL(v)
 	}
+	if v, ok := out["web_notify_url"].(string); ok && v != "" {
+		out["web_notify_url"] = maskURL(v)
+	}
+	if v, ok := out["web_notify_secret_file"].(string); ok && v != "" {
+		out["web_notify_secret_file"] = "••••"
+	}
 	if v, ok := out["notify_chat"].(string); ok && v != "" {
 		out["notify_chat"] = maskSecret(v)
 	}
