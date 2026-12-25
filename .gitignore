@@ -5,10 +5,9 @@
 zerolstun_config.jsonc
 blacklist.json
 logs/
-core/
-gui/core/
-gui/dist/
-gui/开发/wails/bin/
-gui/开发/wails/frontend/node_modules/
-gui/开发/wails/frontend/dist/
-gui/ZerolSTUNData/brand_icon.png
+源码/Windows/gui/bin/
+源码/Windows/gui/frontend/node_modules/
+源码/Windows/gui/frontend/dist/
+源码/Windows/gui/wails_windows_amd64.syso
+源码/Linux/gui/frontend/node_modules/
+源码/Linux/gui/frontend/dist/

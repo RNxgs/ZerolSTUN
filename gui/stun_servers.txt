@@ -1,0 +1,11 @@
+# ZerolSTUN / ZerolMP 的 NAT 行为发现（RFC 5780）STUN 服务器列表
+# 每行一个 host:port，支持 # 或 // 注释；只写主机名默认 3478。
+# 建议保持奇数台（默认 5 台），便于严格过半多数决；某台失效时直接改这里替换即可。
+# 找不到本文件或里面没有有效项时，程序使用内置的同样 5 台默认服务器。
+# 注意：要真正区分 NAT1/NAT2，请加真正支持 RFC 5780（OTHER-ADDRESS 为不同 IP 且响应 CHANGE-REQUEST）的服务器；
+# 普通单 IP 公共服务器（如下面 5 台）只能给出锥型/对称判断，不会因为 CHANGE-REQUEST 超时误判成 NAT3。
+stun.nextcloud.com:3478
+stun.radiojar.com:3478
+stun.dcalling.de:3478
+stun.circl.lu:3478
+stun.nextcloud.com:443
